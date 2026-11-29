@@ -2,10 +2,11 @@ import json
 import os
 import re
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Dict
 
 import requests
 from dotenv import load_dotenv
+from sklearn.metrics import precision_score, recall_score, f1_score
 
 #carga el .env de la raíz del proyecto
 _RAIZ_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -173,6 +174,72 @@ def obtener_dato_de_prueba(pregunta, modelo=MODELO):
 
     texto = extraer_texto(datos)
     return parsear_respuesta_json(texto, ["categoria", "nivel"])
+
+
+def consultar_modelo(pregunta: str, modelo: str = MODELO) -> str:
+    """
+    Realiza una consulta al modelo y devuelve la respuesta como texto.
+
+    Args:
+        pregunta: La pregunta o consulta a realizar
+        modelo: El modelo a usar (por defecto MODELO)
+
+    Returns:
+        La respuesta del modelo como texto
+
+    Raises:
+        RuntimeError: Si hay un error en la consulta
+    """
+    try:
+        url, body = armar_peticion(modelo, pregunta, "Eres un asistente útil y preciso.")
+        datos = con_reintento(lambda: enviar_peticion(url, body))
+        return extraer_texto(datos)
+    except TimeoutError as error:
+        raise RuntimeError(f"Error al consultar el modelo: {error}") from None
+    except ErrorCredencial as error:
+        raise RuntimeError(f"Error de credencial: {error}") from None
+
+
+def calcular_metricas(referencia: str, respuesta: str) -> Dict[str, float]:
+    """
+    Calcula métricas de evaluación comparando la respuesta con una referencia.
+
+    Usa precisión, cobertura (recall) y F1-score basados en palabras.
+
+    Args:
+        referencia: Texto de referencia correcto
+        respuesta: Texto generado por el modelo
+
+    Returns:
+        Diccionario con precision, cobertura y f1
+    """
+    # Tokenizar en palabras (simple, sin stemming)
+    ref_palabras = set(re.findall(r'\b\w+\b', referencia.lower()))
+    resp_palabras = set(re.findall(r'\b\w+\b', respuesta.lower()))
+
+    if not ref_palabras and not resp_palabras:
+        return {"precision": 1.0, "cobertura": 1.0, "f1": 1.0}
+
+    if not ref_palabras:
+        return {"precision": 0.0, "cobertura": 0.0, "f1": 0.0}
+
+    # Precisión: qué palabras de la respuesta están en la referencia
+    precision = len(ref_palabras & resp_palabras) / len(resp_palabras) if resp_palabras else 0.0
+
+    # Cobertura (recall): qué palabras de la referencia están en la respuesta
+    cobertura = len(ref_palabras & resp_palabras) / len(ref_palabras)
+
+    # F1-score
+    if precision + cobertura == 0:
+        f1 = 0.0
+    else:
+        f1 = 2 * (precision * cobertura) / (precision + cobertura)
+
+    return {
+        "precision": round(precision, 2),
+        "cobertura": round(cobertura, 2),
+        "f1": round(f1, 2)
+    }
 
 
 if __name__ == "__main__": #solo se ejecuta si corro este archivo directo, no en imports
