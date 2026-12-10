@@ -1,0 +1,16 @@
+Fecha: 2026-12-10
+Configuracion: k=3, chunk_size=300, chunk_overlap=45
+
+0.33 1.00 cuantas veces reintenta el cliente una peticion que falla
+0.33 1.00 que pasa si la api key es invalida
+0.33 1.00 como se calcula el costo de una peticion
+0.33 1.00 que modelo se eligio y por que
+0.33 1.00 como decide el agente que herramienta usar
+0.33 1.00 que herramientas tiene el agente del taller
+0.33 1.00 quien aprueba un reembolso y cuanto tiempo tiene para hacerlo
+0.33 1.00 como se clasifican los mensajes de los clientes
+0.33 1.00 las pruebas llaman a la api real o usan mocks
+0.33 1.00 por que el F1 no se usa como unica medida de calidad
+0.00 n/a cuanto cuesta un cambio de aceite en el taller
+
+promedio -> precision: 0.303 recall: 1.000
