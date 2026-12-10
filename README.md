@@ -16,6 +16,7 @@ Una aplicación en Python que consume la API de Gemini para crear un asistente d
 - 🧪 **Incluye suite de pruebas** completa con mocks
 - 🔀 **Sistema de enrutamiento** con LangChain para diferentes tipos de mensajes
 - 🛡️ **Manejo de errores robusto** con fallbacks y try/except
+- 📚 **Servicio RAG** sobre la documentación del taller, con índice persistido, respuestas con cita de fuente, logging con `trace_id`, filtro de inyección de prompt y aprobación humana para cambiar el prompt
 
 ---
 
@@ -46,6 +47,8 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
+Para correr solo el modo simulado del servicio RAG no hace falta clave (ver más abajo).
+
 **⚠️ Importante:** Abre `.env` y reemplaza `tu_api_key_aqui` por tu API key real. La key va solo en `.env`, nunca en `.env.example`.
 
 ---
@@ -64,6 +67,17 @@ Desde la raíz del proyecto con el entorno virtual activado:
 | `python enrutamiento.py` | Ejecuta el sistema de enrutamiento con LangChain |
 | `pytest test_cliente.py -v` | Ejecuta pruebas unitarias del cliente |
 | `pytest test_orquestacion.py -v` | Ejecuta pruebas de orquestación y manejo de errores |
+| `python verificar_entorno.py` | Comprueba paquetes, clave e índice (agrega `--simulado` para no exigir clave ni índice) |
+| `python indexar_corpus.py` | Indexa el corpus en `vectorstore/` (necesita clave; se puede repetir sin duplicar) |
+| `python servicio_rag.py "pregunta"` | Servicio completo: índice, recuperación, filtro, respuesta con cita, logs y supervisión |
+| `python servicio_rag.py --simulado --decision aprobar` | Lo mismo sin API, con modelo y embeddings falsos |
+| `python ensayo_gate2.py` | Ensayo funcional de los criterios no compensables |
+| `python rubrica_gate2.py` | Autoevaluación contra la rúbrica del Gate 2 |
+| `python evaluacion_recuperacion.py` | Precisión, recall y F1 de la recuperación (necesita clave; crea `resultados_evaluacion.txt`) |
+| `python registro_rag.py` | Latencia por etapa y costo de una consulta (necesita clave; crea `registros_latencia_costo.jsonl`) |
+| `python decision.py` | Matriz de decisión RAG, fine-tuning o PEFT con análisis de sensibilidad |
+| `python matriz_riesgos.py` | Matriz de riesgos con su punto de supervisión |
+| `python -m pytest -q` | Toda la suite de pruebas |
 
 ---
 
@@ -78,6 +92,23 @@ ProyectoIA/
 ├── test_cliente.py                  # Pruebas unitarias del cliente
 ├── test_orquestacion.py             # Pruebas de orquestación y manejo de errores
 ├── resultados_metricas.json         # Resultados con métricas F1
+├── servicio_rag.py                  # Servicio RAG integrado (Gate 2)
+├── indexar_corpus.py                # Indexación persistida en Chroma
+├── corpus_taller.py                 # Corpus de documentación del taller (9 documentos)
+├── recuperacion.py                  # Recuperación y prompt con citas [n]
+├── logging_rag.py                   # Logging JSON, trace_id, consumo y filtro de inyección
+├── registro_prompts.py              # Versiones del prompt con huella
+├── grafo_supervision.py             # Aprobación humana con LangGraph (interrupt y Command)
+├── matriz_riesgos.py                # Matriz de riesgos
+├── evaluacion_recuperacion.py       # Precisión, recall y F1 de la recuperación
+├── registro_rag.py                  # Latencia por etapa y costo
+├── decision.py                      # Decisión de personalización
+├── dataset_tuning.py                # Dataset etiquetado para PEFT (validado, sin tuning enviado)
+├── agente_con_herramientas.py       # Agente con herramientas y aprobación para reembolsos
+├── ensayo_gate2.py                  # Ensayo funcional del Gate 2
+├── rubrica_gate2.py                 # Autoevaluación de la rúbrica
+├── verificar_entorno.py             # Chequeo del entorno
+├── test_*.py                        # Pruebas de cada pieza
 ├── src/
 │   ├── __init__.py
 │   ├── consumir_gemini.py           # Funciones principales: armar_peticion, enviar_peticion, etc.
@@ -91,7 +122,10 @@ ProyectoIA/
 │   ├── arquitectura.png / .svg      # Diagrama de arquitectura
 │   ├── decision-arquitectura.md     # Justificación de elección de modelo
 │   ├── comparacion_modelos.md       # Datos crudos de comparación
-│   └── limites_metrica.md          # Documentación de límites de la métrica
+│   ├── limites_metrica.md          # Documentación de límites de la métrica
+│   ├── limites_autonomia_agente.md # Límites de autonomía del agente
+│   └── registro_ensayo_gate2.md    # Registro del ensayo funcional
+├── decision_personalizacion.md      # RAG vs fine-tuning vs PEFT para este caso
 ├── tests/                           # Directorio de pruebas adicionales
 ├── requirements.txt                 # Dependencias del proyecto
 ├── .env.example                     # Plantilla de variables de entorno
@@ -126,9 +160,51 @@ Ver análisis completo en [docs/decision-arquitectura.md](docs/decision-arquitec
 
 ---
 
+## 📚 Servicio RAG
+
+`servicio_rag.py` une las piezas del módulo 2 en un solo flujo:
+
+1. **Índice persistido:** abre `vectorstore/` y solo indexa si está vacío. Los chunks tienen id fijo, así que reindexar actualiza en vez de duplicar.
+2. **Recuperación:** trae los 3 chunks más cercanos y numera el contexto `[1]`, `[2]`, `[3]`.
+3. **Filtro de inyección:** descarta los chunks con patrones sospechosos antes de armar el prompt. Si no queda ninguno, responde que no hay contexto y no llama al modelo.
+4. **Respuesta con cita:** el modelo debe citar con `[n]`. Las citas se resuelven contra el contexto y el resultado trae `fuentes`. Una respuesta sin cita válida no se entrega.
+5. **Logs:** JSON con `trace_id` por consulta. Guardan longitudes, huellas y conteos, nunca el texto de la pregunta ni de los documentos.
+6. **Supervisión humana:** activar una versión nueva del prompt pausa el grafo con `interrupt()` y solo avanza con `Command(resume=True)`. Sin decisión no se activa nada.
+
+### Primera corrida
+
+```bash
+python verificar_entorno.py          # paquetes, clave e índice
+python indexar_corpus.py             # crea vectorstore/ (usa la API de embeddings)
+python servicio_rag.py "Que hace el cliente si hay un TimeoutError?" --decision aprobar
+```
+
+Sin clave se puede probar el flujo completo en modo simulado:
+
+```bash
+python servicio_rag.py --simulado --decision aprobar
+```
+
+El modo simulado usa embeddings y un modelo falsos, con su propio índice en `vectorstore_simulado/`. Sirve para comprobar que las piezas funcionan juntas. No mide calidad, costo ni latencia.
+
+### Estado de las pruebas con la API real
+
+Hecho y probado con modelos falsos: indexación, recuperación, citas, métricas, logging, filtro de inyección, versionado de prompt, supervisión y matriz de riesgos.
+
+Pendiente de correr con una clave real, porque aún no hay resultados reales:
+
+- `python evaluacion_recuperacion.py` (resultados de precisión y recall)
+- `python registro_rag.py` (latencia y costo, mínimo 3 preguntas con k=3 y k=6)
+- `python servicio_rag.py "pregunta"` sin `--simulado`
+- `python agente_con_herramientas.py` (trazas reales del agente)
+
+Limitaciones conocidas: el registro de aprobaciones del agente y el estado de la supervisión viven en memoria y se pierden al reiniciar; el agente todavía no consulta la documentación indexada; `README.md` y `docs/*.md` no están en el corpus. La decisión de personalización (RAG) y sus reservas están en [decision_personalizacion.md](decision_personalizacion.md).
+
+---
+
 ## 🧪 Pruebas
 
-El proyecto incluye dos suites de pruebas:
+La suite completa se corre con `python -m pytest -q` (no hace falta clave: todo usa modelos y embeddings falsos). Las dos suites originales:
 
 ### Pruebas del Cliente (`test_cliente.py`)
 - **28 pruebas** que cubren todas las funciones principales
@@ -178,6 +254,9 @@ Datos completos en [docs/comparacion_modelos.md](docs/comparacion_modelos.md)
 - [Decisión de arquitectura](docs/decision-arquitectura.md) - Análisis de selección de modelo
 - [Comparación de modelos](docs/comparacion_modelos.md) - Datos crudos de evaluación
 - [Límites de la métrica](docs/limites_metrica.md) - Análisis de limitaciones de F1-score
+- [Decisión de personalización](decision_personalizacion.md) - RAG, fine-tuning o PEFT para este caso
+- [Límites de autonomía del agente](docs/limites_autonomia_agente.md)
+- [Registro del ensayo del Gate 2](docs/registro_ensayo_gate2.md)
 
 ---
 
@@ -186,6 +265,8 @@ Datos completos en [docs/comparacion_modelos.md](docs/comparacion_modelos.md)
 - **Python 3.12** - Lenguaje principal
 - **requests** - Cliente HTTP para la API
 - **LangChain** - Framework de orquestación
+- **Chroma** - Vector store persistido
+- **LangGraph** - Punto de supervisión humana
 - **pytest** - Framework de pruebas
 - **scikit-learn** - Métricas de evaluación
 - **python-dotenv** - Gestión de variables de entorno
