@@ -16,6 +16,11 @@ venv/
 env/
 
 # ==============================
+# Vector store generado (se reconstruye con indexar_corpus.py)
+# ==============================
+vectorstore/
+
+# ==============================
 # Python cache & compiled files
 # ==============================
 __pycache__/
