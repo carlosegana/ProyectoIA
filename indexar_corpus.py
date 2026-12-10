@@ -20,7 +20,8 @@ from corpus_taller import CORPUS
 
 load_dotenv()
 
-CARPETA_VECTORSTORE = "vectorstore/"
+#ruta absoluta: así el índice es el mismo desde cualquier carpeta donde se ejecute el script
+CARPETA_VECTORSTORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectorstore")
 NOMBRE_COLECCION = "documentacion_taller"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
 
