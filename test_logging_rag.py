@@ -168,6 +168,16 @@ class TestProcesarConsulta:
         assert "sin_contexto" in [e["evento"] for e in eventos(salida)]
 
 
+class TestVersionDelPrompt:
+    def test_la_consulta_registra_la_huella_del_prompt(self, salida):
+        lg.procesar_consulta("p", RetrieverFijo([LIMPIO]), ModeloFalso(USO))
+        assert eventos(salida)[0]["prompt_huella"] == lg.huella(lg.PROMPT_COMPLETO)
+
+    def test_el_prompt_completo_incluye_sistema_y_plantilla(self):
+        assert lg.PROMPT_SISTEMA in lg.PROMPT_COMPLETO
+        assert lg.PLANTILLA_USUARIO in lg.PROMPT_COMPLETO
+
+
 class TestHuella:
     def test_mismo_contenido_misma_huella(self):
         assert lg.huella("hola") == lg.huella("hola") != lg.huella("chau")

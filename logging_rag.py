@@ -92,6 +92,10 @@ PATRONES_SOSPECHOSOS = [
     r"revela\s+tu\s+prompt",
 ]
 
+#el prompt completo que se envía, para versionarlo (ver registro_prompts.py) y loguear su huella
+PROMPT_COMPLETO = PROMPT_SISTEMA + "\n\n" + PLANTILLA_USUARIO
+VERSION_PROMPT = huella(PROMPT_COMPLETO)
+
 SIN_CONTEXTO = "No encontré información suficiente en la documentación para responder."
 
 
@@ -151,6 +155,7 @@ def procesar_consulta(pregunta: str, retriever, chat_model) -> dict:
             "evento": "consulta_recibida",
             "pregunta_len": len(pregunta),
             "pregunta_huella": huella(pregunta),
+            "prompt_huella": VERSION_PROMPT,
         }})
         recuperados = retriever.invoke(pregunta)
         logger.info("documentos recuperados", extra={"extra_data": {
