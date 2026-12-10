@@ -26,6 +26,21 @@ VARIABLES = ["GEMINI_API_KEY"]
 INDICE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectorstore")
 
 
+def contar_chunks() -> int:
+    """Chunks guardados en la colección. La carpeta puede existir vacía (cargar el índice la crea),
+    así que se cuenta el contenido real, sin llamar a la API."""
+    if not os.path.isdir(INDICE_DIR):
+        return 0
+    try:
+        import chromadb
+        from indexar_corpus import NOMBRE_COLECCION
+
+        cliente = chromadb.PersistentClient(path=INDICE_DIR)
+        return cliente.get_collection(NOMBRE_COLECCION).count()
+    except Exception:
+        return 0
+
+
 def verificar(simulado: bool) -> list[str]:
     problemas = []
     print("Python:", sys.version.split()[0])
@@ -51,8 +66,9 @@ def verificar(simulado: bool) -> list[str]:
         if estado != "definida" and not simulado:
             problemas.append(f"poner tu clave real en {nombre} dentro del archivo .env")
 
-    hay_indice = os.path.isdir(INDICE_DIR) and bool(os.listdir(INDICE_DIR))
-    print(f"indice en vectorstore/: {'ok' if hay_indice else 'NO existe o esta vacio'}")
+    chunks = contar_chunks()
+    hay_indice = chunks > 0
+    print(f"indice en vectorstore/: {f'ok ({chunks} chunks)' if hay_indice else 'NO existe o esta vacio'}")
     if not hay_indice and not simulado:
         problemas.append("indexar el corpus (python indexar_corpus.py)")
     return problemas

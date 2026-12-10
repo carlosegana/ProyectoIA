@@ -9,9 +9,12 @@ Se ejecuta desde la raíz del proyecto: python indexar_corpus.py
 
 import os
 import time
+import warnings
 
 #sin telemetría de chroma: el servicio no tiene por qué mandar datos de uso a terceros
 os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+#aviso de una dependencia que ya no se mantiene (google.generativeai): no afecta al resultado y tapa los mensajes del proyecto
+warnings.filterwarnings("ignore", message="(?s).*google.generativeai", category=FutureWarning)
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma

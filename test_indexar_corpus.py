@@ -149,3 +149,21 @@ class TestErroresApi:
         from errores_api import mensaje_error_api
 
         assert fragmento in mensaje_error_api(RuntimeError(texto))
+
+
+class TestVerificarEntorno:
+    def test_una_carpeta_vacia_no_cuenta_como_indice(self, tmp_path, monkeypatch):
+        import verificar_entorno
+
+        carpeta = tmp_path / "vectorstore"
+        ic.cargar_vectorstore(str(carpeta), DeterministicFakeEmbedding(size=8))  # crea la carpeta sin chunks
+        monkeypatch.setattr(verificar_entorno, "INDICE_DIR", str(carpeta))
+        assert verificar_entorno.contar_chunks() == 0
+
+    def test_cuenta_los_chunks_indexados(self, tmp_path, monkeypatch):
+        import verificar_entorno
+
+        carpeta = str(tmp_path / "vectorstore")
+        total = ic.indexar(directorio=carpeta, embeddings=DeterministicFakeEmbedding(size=8))
+        monkeypatch.setattr(verificar_entorno, "INDICE_DIR", carpeta)
+        assert verificar_entorno.contar_chunks() == total > 0
