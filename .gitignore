@@ -49,3 +49,8 @@ Thumbs.db
 *.log
 tmp/
 temp/
+
+# ==============================
+# Trazas del agente (pueden tener datos de clientes)
+# ==============================
+trazas_agente.jsonl
