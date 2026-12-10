@@ -74,3 +74,53 @@ class TestEmbeddings:
         monkeypatch.delenv("GEMINI_API_KEY", raising=False)
         with pytest.raises(ValueError, match="Falta GEMINI_API_KEY"):
             ic.crear_embeddings()
+
+
+class TestReintentos:
+    def test_reintenta_ante_el_limite_y_termina_bien(self, monkeypatch):
+        monkeypatch.setattr(ic.time, "sleep", lambda segundos: None)
+        llamadas = []
+
+        def operacion():
+            llamadas.append(1)
+            if len(llamadas) < 3:
+                raise RuntimeError("429 RESOURCE_EXHAUSTED")
+            return "listo"
+
+        assert ic.con_reintentos(operacion) == "listo"
+        assert len(llamadas) == 3
+
+    def test_espera_el_doble_en_cada_intento(self, monkeypatch):
+        esperas = []
+        monkeypatch.setattr(ic.time, "sleep", esperas.append)
+        llamadas = []
+
+        def operacion():
+            llamadas.append(1)
+            if len(llamadas) < 4:
+                raise RuntimeError("429")
+            return "listo"
+
+        ic.con_reintentos(operacion, espera_inicial=5)
+        assert esperas == [5, 10, 20]
+
+    def test_agotados_los_intentos_vuelve_a_lanzar_el_error(self, monkeypatch):
+        monkeypatch.setattr(ic.time, "sleep", lambda segundos: None)
+
+        def operacion():
+            raise RuntimeError("429 RESOURCE_EXHAUSTED")
+
+        with pytest.raises(RuntimeError, match="429"):
+            ic.con_reintentos(operacion, max_intentos=2)
+
+    def test_otro_error_no_se_reintenta(self, monkeypatch):
+        monkeypatch.setattr(ic.time, "sleep", lambda segundos: None)
+        llamadas = []
+
+        def operacion():
+            llamadas.append(1)
+            raise RuntimeError("API key not valid")
+
+        with pytest.raises(RuntimeError):
+            ic.con_reintentos(operacion)
+        assert len(llamadas) == 1
