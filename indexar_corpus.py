@@ -10,6 +10,9 @@ Se ejecuta desde la raíz del proyecto: python indexar_corpus.py
 import os
 import time
 
+#sin telemetría de chroma: el servicio no tiene por qué mandar datos de uso a terceros
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document

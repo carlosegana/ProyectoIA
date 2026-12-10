@@ -1,0 +1,60 @@
+"""
+Comprueba que el entorno puede correr servicio_rag.py antes de la corrida final.
+
+Autor: Carlos Egaña
+
+Muestra la versión de cada paquete y si GEMINI_API_KEY está definida (nunca
+imprime la clave). Termina con código 1 si falta algo.
+Con --simulado no exige la clave ni el índice real, porque ese modo los crea solo.
+
+Uso: python verificar_entorno.py [--simulado]
+"""
+
+import os
+import sys
+from importlib.metadata import PackageNotFoundError, version
+
+from dotenv import load_dotenv
+
+PAQUETES = [
+    "langchain-core", "langchain-chroma", "langchain-google-genai", "langchain-text-splitters",
+    "chromadb", "langgraph", "python-dotenv", "pytest",
+]
+VARIABLES = ["GEMINI_API_KEY"]
+INDICE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectorstore")
+
+
+def verificar(simulado: bool) -> list[str]:
+    problemas = []
+    print("Python:", sys.version.split()[0])
+    if sys.version_info < (3, 10):
+        problemas.append("usar Python 3.10 o superior")
+
+    for paquete in PAQUETES:
+        try:
+            print(f"{paquete}: {version(paquete)}")
+        except PackageNotFoundError:
+            print(f"{paquete}: NO instalado")
+            problemas.append(f"instalar {paquete} (pip install -r requirements.txt)")
+
+    for nombre in VARIABLES:
+        definida = bool(os.getenv(nombre))
+        print(f"{nombre}: {'definida' if definida else 'FALTA'}")
+        if not definida and not simulado:
+            problemas.append(f"definir {nombre} en el archivo .env")
+
+    hay_indice = os.path.isdir(INDICE_DIR) and bool(os.listdir(INDICE_DIR))
+    print(f"indice en vectorstore/: {'ok' if hay_indice else 'NO existe o esta vacio'}")
+    if not hay_indice and not simulado:
+        problemas.append("indexar el corpus (python indexar_corpus.py)")
+    return problemas
+
+
+if __name__ == "__main__":
+    load_dotenv()
+    problemas = verificar("--simulado" in sys.argv)
+    print()
+    if problemas:
+        print("Pendiente: " + "; ".join(problemas))
+        sys.exit(1)
+    print("Entorno listo para la corrida final")

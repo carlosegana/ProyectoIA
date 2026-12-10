@@ -59,3 +59,4 @@ temp/
 # Trazas del agente (pueden tener datos de clientes)
 # ==============================
 trazas_agente.jsonl
+vectorstore_simulado/
