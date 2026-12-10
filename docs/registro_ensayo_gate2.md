@@ -2,7 +2,7 @@
 
 **Autor:** Carlos Egaña
 **Fecha:** 2026-12-10
-**Modo:** simulado (embeddings y modelo falsos). No hubo corrida con la API real: este entorno no tiene clave de Gemini.
+**Modo:** simulado primero (embeddings y modelo falsos) y real después, con mi clave de Gemini. Los resultados reales están en `docs/resultados_gate2.md`.
 
 Comando: `python ensayo_gate2.py` y, para el servicio completo, `python servicio_rag.py --simulado`.
 
@@ -29,3 +29,25 @@ Comando: `python ensayo_gate2.py` y, para el servicio completo, `python servicio
 - Que la calidad de las respuestas sea buena: el modelo simulado siempre cita `[1]` y los embeddings falsos no tienen significado semántico.
 - Costo y latencia reales.
 - Que la API real devuelva `usage_metadata` y citas en el formato esperado. Eso se confirma con `python servicio_rag.py` y una clave real.
+
+## Ensayo con la API real
+
+### Encontrado
+
+4. `gemini-2.5-flash` devolvió 404 ("no longer available to new users"). El servicio, `registro_rag.py`, el agente y el registro de prompts usaban ese modelo, aunque mi `docs/decision-arquitectura.md` ya decía que dio 0/4 peticiones. Los tests no lo detectaron porque todo usaba modelos falsos.
+5. Con una clave inválida, `registro_rag.py` mostraba un traceback de 60 líneas, y `verificar_entorno.py` daba por buena una clave que seguía con el valor de ejemplo.
+6. `verificar_entorno.py` marcaba el índice como "ok" con una carpeta vacía, porque el solo hecho de abrir el índice la crea.
+7. `evaluacion_recuperacion.py` escribía siempre en el mismo archivo: la corrida con k=1 pisó la de k=3.
+8. Medido, no corregido: la pregunta sin respuesta recupera 3 chunks irrelevantes porque no hay umbral de relevancia, y `registro_rag.py` mide el prompt viejo (373 tokens de entrada en el servicio frente a 255 en la medición).
+
+### Corregido
+
+4. Los tres módulos usan `gemini-3.5-flash-lite`, el modelo que elegí en la decisión de arquitectura.
+5. `errores_api.py` centraliza la lectura de la clave y los mensajes de error; el valor de ejemplo cuenta como clave faltante.
+6. `verificar_entorno.py` cuenta los chunks reales de la colección.
+7. El resultado se guarda en `resultados_evaluacion_k<K>.txt`, uno por cada valor de k.
+
+### Resultado
+
+- `python servicio_rag.py ... --decision aprobar` termina sin errores, con cita válida, un `trace_id` por consulta y la supervisión pausando y reanudando.
+- El punto 8 queda como pendiente, anotado en `docs/resultados_gate2.md`.

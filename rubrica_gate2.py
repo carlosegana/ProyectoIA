@@ -28,11 +28,11 @@ PESOS = {
 
 #puntaje 0-100 y por qué. Lo que sube cada nota está en la columna "para subir"
 MI_PUNTAJE = {
-    "pipeline_funcional": (80, "corre de punta a punta en modo simulado y con tests; falta la corrida con la API real", "python servicio_rag.py con clave real"),
-    "recuperacion_citacion": (70, "11 casos etiquetados a mano y métricas implementadas, pero sin resultados reales", "python evaluacion_recuperacion.py"),
-    "costo_latencia": (55, "instrumentación lista y probada con fakes; no hay ninguna corrida real documentada", "python registro_rag.py (3 preguntas, k=3 vs k=6)"),
+    "pipeline_funcional": (90, "corrió de punta a punta con la API real y con tests; el agente no tiene trazas reales y el filtro de inyección no se probó contra el modelo real", "python agente_con_herramientas.py y una prueba de inyección con el modelo real"),
+    "recuperacion_citacion": (80, "recall 1.000 y precisión 0.909 con k=1 sobre 11 casos etiquetados, respuesta con cita verificada contra el corpus; corpus de 9 chunks, sin umbral de relevancia y 5 archivos sin indexar", "indexar el resto de la documentación y agregar un umbral de relevancia"),
+    "costo_latencia": (80, "8 corridas reales con latencia por etapa y costo verificado contra PRECIOS; no incluye el embedding y mide el prompt viejo, no el de producción", "medir con el prompt de logging_rag.py y sumar el costo del embedding"),
     "personalizacion": (85, "decisión con matriz sobre mi caso, análisis de sensibilidad y dataset validado; sin tuning real", "revisar las etiquetas del dataset"),
-    "observabilidad": (85, "JSON con trace_id, huellas en vez de texto crudo, consumo real por usage_metadata y versionado de prompt", "ver trazas con clave real"),
+    "observabilidad": (85, "JSON con trace_id, huellas en vez de texto crudo y consumo real por usage_metadata verificado con la API real; el evento del índice sale sin trace_id", "asociar el evento del índice a un trace_id"),
     "seguridad_gobernanza": (80, "tres capas contra inyección y supervisión con interrupt(); el registro de aprobaciones sigue en memoria", "persistir registro_aprobaciones"),
 }
 

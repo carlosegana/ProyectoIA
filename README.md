@@ -189,16 +189,11 @@ El modo simulado usa embeddings y un modelo falsos, con su propio índice en `ve
 
 ### Estado de las pruebas con la API real
 
-Hecho y probado con modelos falsos: indexación, recuperación, citas, métricas, logging, filtro de inyección, versionado de prompt, supervisión y matriz de riesgos.
+Corridas reales hechas el 2026-12-10, con los números en [docs/resultados_gate2.md](docs/resultados_gate2.md): indexación (9 chunks), servicio de punta a punta con cita y supervisión, recuperación (recall 1.000, precisión 0.909 con k=1) y latencia y costo (8 corridas, entre $0.000167 y $0.000232 por consulta).
 
-Pendiente de correr con una clave real, porque aún no hay resultados reales:
+Pendiente de correr con la API real: `python agente_con_herramientas.py` (trazas reales del agente) y una prueba de inyección contra el modelo real.
 
-- `python evaluacion_recuperacion.py` (resultados de precisión y recall)
-- `python registro_rag.py` (latencia y costo, mínimo 3 preguntas con k=3 y k=6)
-- `python servicio_rag.py "pregunta"` sin `--simulado`
-- `python agente_con_herramientas.py` (trazas reales del agente)
-
-Limitaciones conocidas: el registro de aprobaciones del agente y el estado de la supervisión viven en memoria y se pierden al reiniciar; el agente todavía no consulta la documentación indexada; `README.md` y `docs/*.md` no están en el corpus. La decisión de personalización (RAG) y sus reservas están en [decision_personalizacion.md](decision_personalizacion.md).
+Limitaciones conocidas: sin umbral de relevancia, una pregunta fuera de tema recibe 3 chunks irrelevantes; `registro_rag.py` mide la plantilla vieja del prompt y no incluye el costo del embedding; el registro de aprobaciones del agente y el estado de la supervisión viven en memoria; el agente todavía no consulta la documentación indexada; `README.md` y `docs/*.md` no están en el corpus. La decisión de personalización (RAG) y sus reservas están en [decision_personalizacion.md](decision_personalizacion.md).
 
 ---
 
@@ -257,6 +252,7 @@ Datos completos en [docs/comparacion_modelos.md](docs/comparacion_modelos.md)
 - [Decisión de personalización](decision_personalizacion.md) - RAG, fine-tuning o PEFT para este caso
 - [Límites de autonomía del agente](docs/limites_autonomia_agente.md)
 - [Registro del ensayo del Gate 2](docs/registro_ensayo_gate2.md)
+- [Resultados reales del servicio](docs/resultados_gate2.md)
 
 ---
 

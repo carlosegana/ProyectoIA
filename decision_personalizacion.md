@@ -36,6 +36,6 @@ El dataset de `dataset_tuning.py` (mensaje del cliente a servicio y urgencia en 
 ## 4. Qué necesitaría para ejecutarla
 
 - El corpus indexado tiene 9 documentos (9 chunks) en `corpus_taller.py`. Faltan indexar 5 archivos que hoy no están: `README.md`, `docs/decision-arquitectura.md`, `docs/comparacion_modelos.md`, `docs/limites_metrica.md` y `docs/limites_autonomia_agente.md`.
-- Falta correr con la clave real `python indexar_corpus.py` y `python evaluacion_recuperacion.py`: las 11 preguntas de evaluación (10 con respuesta y 1 sin respuesta) están etiquetadas, pero todavía no tengo un `resultados_evaluacion.txt` ni un `registros_latencia_costo.jsonl` con datos reales.
+- Ya corrí con la clave real la indexación, la evaluación y el registro de latencia y costo: los resultados están en [docs/resultados_gate2.md](docs/resultados_gate2.md). La recuperación dio recall 1.000 y precisión 0.909 con k=1, pero con 9 chunks y 11 casos que etiqueté yo, y la pregunta sin respuesta recupera contexto irrelevante porque no hay umbral de relevancia.
 - Falta conectar el índice al agente: hoy no tiene ninguna herramienta de consulta de documentación. Falta 1 herramienta nueva, que use `recuperacion.py`.
 - Para reconsiderar PEFT haría falta, como mínimo, pasar de 14 a 200 ejemplos etiquetados: 186 ejemplos más, que a 5 minutos cada uno son unas 15,5 horas de etiquetado.
