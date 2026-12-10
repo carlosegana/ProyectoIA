@@ -28,7 +28,7 @@ except ImportError:
 
 load_dotenv()
 
-MODELO_AGENTE = "gemini-2.5-flash"
+MODELO_AGENTE = "gemini-3.5-flash-lite"
 ARCHIVO_TRAZAS = "trazas_agente.jsonl"
 TARIFA_HORA_USD = 40.0  #valor de ejemplo para el presupuesto
 

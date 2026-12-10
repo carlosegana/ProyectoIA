@@ -20,7 +20,7 @@ import logging_rag
 from recuperacion import PROMPT_TEMPLATE
 
 NOMBRE_PROMPT = "prompt_rag_taller"
-MODELO_OBJETIVO = "gemini-2.5-flash"
+MODELO_OBJETIVO = "gemini-3.5-flash-lite"
 
 
 def huella_prompt(texto: str) -> str:

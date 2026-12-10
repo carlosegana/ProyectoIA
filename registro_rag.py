@@ -27,7 +27,7 @@ from src.consumir_gemini import PRECIOS
 
 load_dotenv()
 
-MODELO_GENERACION = "gemini-2.5-flash"
+MODELO_GENERACION = "gemini-3.5-flash-lite"
 ARCHIVO_REGISTROS = "registros_latencia_costo.jsonl"
 
 
