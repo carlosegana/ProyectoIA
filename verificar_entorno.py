@@ -16,6 +16,8 @@ from importlib.metadata import PackageNotFoundError, version
 
 from dotenv import load_dotenv
 
+from errores_api import VALOR_DE_EJEMPLO
+
 PAQUETES = [
     "langchain-core", "langchain-chroma", "langchain-google-genai", "langchain-text-splitters",
     "chromadb", "langgraph", "python-dotenv", "pytest",
@@ -38,10 +40,16 @@ def verificar(simulado: bool) -> list[str]:
             problemas.append(f"instalar {paquete} (pip install -r requirements.txt)")
 
     for nombre in VARIABLES:
-        definida = bool(os.getenv(nombre))
-        print(f"{nombre}: {'definida' if definida else 'FALTA'}")
-        if not definida and not simulado:
-            problemas.append(f"definir {nombre} en el archivo .env")
+        valor = os.getenv(nombre)
+        if not valor:
+            estado = "FALTA"
+        elif valor == VALOR_DE_EJEMPLO:
+            estado = "FALTA (sigue el valor de ejemplo de .env.example)"
+        else:
+            estado = "definida"
+        print(f"{nombre}: {estado}")
+        if estado != "definida" and not simulado:
+            problemas.append(f"poner tu clave real en {nombre} dentro del archivo .env")
 
     hay_indice = os.path.isdir(INDICE_DIR) and bool(os.listdir(INDICE_DIR))
     print(f"indice en vectorstore/: {'ok' if hay_indice else 'NO existe o esta vacio'}")

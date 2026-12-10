@@ -124,3 +124,28 @@ class TestReintentos:
         with pytest.raises(RuntimeError):
             ic.con_reintentos(operacion)
         assert len(llamadas) == 1
+
+
+class TestErroresApi:
+    def test_el_valor_de_ejemplo_se_trata_como_clave_faltante(self, monkeypatch):
+        from errores_api import leer_clave
+
+        monkeypatch.setenv("GEMINI_API_KEY", "tu_api_key_aqui")
+        with pytest.raises(ValueError, match="valor de ejemplo"):
+            leer_clave()
+
+    def test_una_clave_real_se_devuelve_tal_cual(self, monkeypatch):
+        from errores_api import leer_clave
+
+        monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba")
+        assert leer_clave() == "clave-de-prueba"
+
+    @pytest.mark.parametrize("texto,fragmento", [
+        ("400 API key not valid [reason: API_KEY_INVALID]", "rechazó la clave"),
+        ("429 RESOURCE_EXHAUSTED", "Límite de peticiones"),
+        ("algo raro", "Detalle técnico"),
+    ])
+    def test_mensajes_de_error(self, texto, fragmento):
+        from errores_api import mensaje_error_api
+
+        assert fragmento in mensaje_error_api(RuntimeError(texto))

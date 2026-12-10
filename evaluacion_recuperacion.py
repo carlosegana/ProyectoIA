@@ -16,6 +16,7 @@ Guarda el registro de la corrida en resultados_evaluacion.txt.
 import sys
 from datetime import date
 
+from errores_api import mensaje_error_api
 from indexar_corpus import (
     CARPETA_VECTORSTORE,
     CHUNK_OVERLAP,
@@ -129,7 +130,10 @@ if __name__ == "__main__":
         raise SystemExit("El índice está vacío. Ejecuta primero: python indexar_corpus.py")
 
     retriever = vectorstore.as_retriever(search_kwargs={"k": k})
-    resultados, p_prom, r_prom = evaluar_recuperacion(retriever, CASOS_EVALUACION, k=k)
+    try:
+        resultados, p_prom, r_prom = evaluar_recuperacion(retriever, CASOS_EVALUACION, k=k)
+    except Exception as error:
+        raise SystemExit(mensaje_error_api(error))
     texto = formatear_resultados(resultados, p_prom, r_prom, k=k)
     print(texto)
     guardar_resultados(texto)

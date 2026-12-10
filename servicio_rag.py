@@ -35,6 +35,7 @@ from langchain_core.messages import AIMessage
 
 import indexar_corpus
 import logging_rag
+from errores_api import mensaje_error_api
 from grafo_supervision import construir_app, pendiente, resolver, solicitar
 from recuperacion import fuentes_citadas
 from registro_prompts import registro
@@ -162,14 +163,7 @@ def main(argv=None) -> int:
         print(str(error))
         return 1
     except Exception as error:
-        mensaje = str(error)
-        if "429" in mensaje or "RESOURCE_EXHAUSTED" in mensaje:
-            print("Límite de peticiones alcanzado. Espera un minuto y vuelve a ejecutar.")
-        elif "API key" in mensaje or "401" in mensaje or "403" in mensaje:
-            print('La API rechazó la clave. Revisa GEMINI_API_KEY en tu ".env".')
-        else:
-            print("No se pudo completar la consulta:", type(error).__name__)
-            print("Detalle técnico:", mensaje)
+        print(mensaje_error_api(error))
         return 1
 
     imprimir_resultado(resultado)

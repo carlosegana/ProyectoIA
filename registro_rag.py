@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 
 from dotenv import load_dotenv
 
+from errores_api import leer_clave, mensaje_error_api
 from indexar_corpus import CARPETA_VECTORSTORE, cargar_vectorstore, crear_embeddings
 from recuperacion import PROMPT_TEMPLATE, formatear_contexto
 from src.consumir_gemini import PRECIOS
@@ -53,10 +54,7 @@ def costo_estimado(tokens, modelo=MODELO_GENERACION):
 def crear_modelo():
     from langchain_google_genai import ChatGoogleGenerativeAI
 
-    clave = os.getenv("GEMINI_API_KEY")
-    if not clave:
-        raise ValueError('Falta GEMINI_API_KEY. Defínela en tu archivo ".env".')
-    return ChatGoogleGenerativeAI(model=MODELO_GENERACION, google_api_key=clave)
+    return ChatGoogleGenerativeAI(model=MODELO_GENERACION, google_api_key=leer_clave())
 
 
 def registrar_consulta(pregunta, directorio=CARPETA_VECTORSTORE, k=3, embeddings=None, chat_model=None):
@@ -107,5 +105,7 @@ if __name__ == "__main__":
         registro = registrar_consulta(pregunta, k=k)
     except ValueError as error:
         raise SystemExit(str(error))
+    except Exception as error:
+        raise SystemExit(mensaje_error_api(error))
     print(json.dumps(registro, indent=2, ensure_ascii=False))
     guardar_registro(registro)

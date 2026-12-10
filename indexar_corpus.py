@@ -20,6 +20,7 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from corpus_taller import CORPUS
+from errores_api import leer_clave, mensaje_error_api
 
 load_dotenv()
 
@@ -46,10 +47,7 @@ def crear_chunks(corpus: list[dict]) -> list[Document]:
 
 
 def crear_embeddings() -> GoogleGenerativeAIEmbeddings:
-    clave = os.getenv("GEMINI_API_KEY")
-    if not clave:
-        raise ValueError('Falta GEMINI_API_KEY. Defínela en tu archivo ".env".')
-    return GoogleGenerativeAIEmbeddings(model=MODELO_EMBEDDINGS, google_api_key=clave)
+    return GoogleGenerativeAIEmbeddings(model=MODELO_EMBEDDINGS, google_api_key=leer_clave())
 
 
 def con_reintentos(operacion, max_intentos: int = 4, espera_inicial: float = 5):
@@ -103,14 +101,7 @@ if __name__ == "__main__":
     except ValueError as error:
         raise SystemExit(str(error))
     except Exception as error:
-        mensaje = str(error)
-        if "429" in mensaje or "RESOURCE_EXHAUSTED" in mensaje:
-            print("Límite de peticiones alcanzado. Espera un minuto y vuelve a ejecutar.")
-        elif "API key" in mensaje or "401" in mensaje or "403" in mensaje:
-            print('La API rechazó la clave. Revisa GEMINI_API_KEY en tu ".env".')
-        else:
-            print("No se pudo indexar el corpus:", type(error).__name__)
-            print("Detalle técnico:", mensaje)
+        print(mensaje_error_api(error))
         raise SystemExit(1)
 
     print(f"Indexados {total} chunks en {CARPETA_VECTORSTORE}")
