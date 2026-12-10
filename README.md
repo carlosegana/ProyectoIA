@@ -73,7 +73,7 @@ Desde la raíz del proyecto con el entorno virtual activado:
 | `python servicio_rag.py --simulado --decision aprobar` | Lo mismo sin API, con modelo y embeddings falsos |
 | `python ensayo_gate2.py` | Ensayo funcional de los criterios no compensables |
 | `python rubrica_gate2.py` | Autoevaluación contra la rúbrica del Gate 2 |
-| `python evaluacion_recuperacion.py` | Precisión, recall y F1 de la recuperación (necesita clave; crea `resultados_evaluacion.txt`) |
+| `python evaluacion_recuperacion.py` | Precisión, recall y F1 de la recuperación (necesita clave; crea `resultados_evaluacion_k3.txt`; con `python evaluacion_recuperacion.py 1` crea el de k=1) |
 | `python registro_rag.py` | Latencia por etapa y costo de una consulta (necesita clave; crea `registros_latencia_costo.jsonl`) |
 | `python decision.py` | Matriz de decisión RAG, fine-tuning o PEFT con análisis de sensibilidad |
 | `python matriz_riesgos.py` | Matriz de riesgos con su punto de supervisión |

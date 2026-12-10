@@ -10,7 +10,8 @@ documento del corpus, chunk_1 el segundo, y así (cada documento cabe en un chun
 
 Se ejecuta desde la raíz del proyecto, con el índice ya creado y la clave real:
     python evaluacion_recuperacion.py
-Guarda el registro de la corrida en resultados_evaluacion.txt.
+Guarda el registro de cada corrida en resultados_evaluacion_k<K>.txt (un archivo por valor de k,
+para no pisar la corrida anterior al comparar k=1 con k=3).
 """
 
 import sys
@@ -136,5 +137,6 @@ if __name__ == "__main__":
         raise SystemExit(mensaje_error_api(error))
     texto = formatear_resultados(resultados, p_prom, r_prom, k=k)
     print(texto)
-    guardar_resultados(texto)
-    print("Resultados guardados en resultados_evaluacion.txt")
+    ruta = f"resultados_evaluacion_k{k}.txt"
+    guardar_resultados(texto, ruta)
+    print(f"Resultados guardados en {ruta}")
