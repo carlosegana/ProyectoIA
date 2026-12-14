@@ -243,8 +243,8 @@ La solución se ejecuta en dos contenedores con Docker Compose: `api` (el servic
 1. Copia el archivo de ejemplo: `cp .env.example .env`
 2. Completa los valores en `.env`. El archivo `.env` no se sube a git.
 
-- `GEMINI_API_KEY` (secreto): clave de la API de Gemini, de Google AI Studio. Puede quedar vacía: el servicio arranca en modo simulado y `GET /salud` lo informa. Nunca la escribas en el Dockerfile ni en `compose.yaml`.
-- `MODO_SERVICIO` (configuración): `auto` (por defecto), `real` o `simulado`. Con `auto` usa Gemini si hay una clave válida y el modo simulado si no.
+- `GEMINI_API_KEY` (secreto): clave de la API de Gemini, de Google AI Studio. Si dejas el valor de ejemplo `tu_api_key_aqui` o la vacías, el servicio arranca en modo simulado y `GET /salud` lo informa. Nunca la escribas en el Dockerfile ni en `compose.yaml`.
+- `MODO_SERVICIO` (configuración, opcional, no está en `.env.example`): `auto` (por defecto), `real` o `simulado`. Con `auto` usa Gemini si hay una clave válida y el modo simulado si no. Para fijarlo, agrega la línea `MODO_SERVICIO=real` a tu `.env`.
 
 ## Cómo arrancar
 
