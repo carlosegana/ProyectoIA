@@ -307,6 +307,13 @@ El registro de la revisión de un par irá en `docs/verificacion_cruzada.md`. Ho
 
 ---
 
+## Limitaciones conocidas
+
+- **El rechazo sin fuente no se puede demostrar en modo simulado.** El modelo simulado siempre cita `[1]`, así que una pregunta fuera del corpus recibe una respuesta con una fuente cualquiera. La regla (sin cita válida se entrega el aviso y `fuentes` va vacía) está probada con un modelo falso que no cita (`tests/test_comportamiento.py`), pero con Gemini real todavía no se midió. Escenario MP-11 de [docs/matriz_pruebas.md](docs/matriz_pruebas.md), clasificado como limitación.
+- Las solicitudes de reembolso viven en memoria y se pierden al reiniciar.
+
+---
+
 ## 🧪 Pruebas
 
 La suite completa se corre con `python -m pytest -q` (no hace falta clave: todo usa modelos y embeddings falsos). Las dos suites originales:
