@@ -203,7 +203,7 @@ El servicio RAG se expone con FastAPI en el paquete `servicio/`, en tres capas: 
 
 | Método y ruta | Qué hace | Errores |
 |---|---|---|
-| `POST /consulta` | Pregunta de 3 a 500 caracteres; devuelve `respuesta` y `fuentes` | 422, 503 |
+| `POST /consulta` | Pregunta de 3 a 500 caracteres con al menos una letra o un número; devuelve `respuesta` y `fuentes` | 422, 503 |
 | `GET /ordenes/{numero_orden}` | Estado de una orden (`OT-0000`, datos simulados) | 404, 422 |
 | `POST /reembolsos` | Crea una solicitud `pendiente`; no genera nada | 404, 422 |
 | `POST /reembolsos/{id}/decision` | Una persona aprueba o rechaza (`{"aprobar": true}`) | 404, 409, 422 |
@@ -225,6 +225,23 @@ python verificar_servicio.py          # criterios CA de la ficha
 ```
 
 Alcance real de estas pruebas: el registro incluido se generó en modo simulado, así que prueba el contrato HTTP, la validación y los errores, no la calidad de las respuestas ni la latencia con Gemini. Las solicitudes de reembolso viven en memoria y se pierden al reiniciar.
+
+### Pruebas parciales y ejecución de extremo a extremo
+
+```bash
+python -m pytest tests/parciales -q   # una prueba de contrato por componente, sin red, sin clave, sin Docker
+python verificar_parciales.py         # PAR-1 a PAR-5 sobre docs/pruebas_parciales.md
+python verificar_defectos.py ARCHIVO "texto actual" "texto nuevo" tests/parciales/test_x.py   # ¿lo ve alguna prueba?
+python diagnostico.py "pregunta"      # recorre un componente tras otro y muestra dónde se pierde algo
+
+# con la API en 8000 y la interfaz en 8080 (docker compose up -d, o dos procesos uvicorn)
+python ejecutar_escenarios.py --dos-veces      # 24 escenarios por la interfaz; --destino api para diagnosticar
+python verificar_ejecucion.py                  # EJE-1 a EJE-5
+python registrar_ejecucion.py                  # regenera la zona automática de docs/registro_ejecucion.md
+python verificar_registro.py                   # REG-1 a REG-6
+```
+
+El historial de ajustes está en [docs/bitacora_ajustes.md](docs/bitacora_ajustes.md) y la evidencia de la última ejecución en [docs/registro_ejecucion.md](docs/registro_ejecucion.md). Las ejecuciones registradas hasta ahora fueron en modo simulado y con procesos locales, no con contenedores ni con Gemini; el registro lo declara.
 
 ---
 
