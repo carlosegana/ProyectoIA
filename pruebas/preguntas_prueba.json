@@ -1,0 +1,12 @@
+[
+  "Que hace el cliente si hay un TimeoutError?",
+  "Cuantas veces reintenta el cliente una llamada?",
+  "Donde se guardan las credenciales del cliente?",
+  "Como se calcula el costo de una consulta?",
+  "Por que se eligio ese modelo de lenguaje?",
+  "Que herramientas tiene el agente?",
+  "Cuando interviene una persona en el agente?",
+  "Como se clasifican los mensajes de los clientes?",
+  "Para que se usan los mocks en las pruebas?",
+  "Que mide la metrica F1 en la evaluacion?"
+]
