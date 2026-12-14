@@ -71,7 +71,7 @@ def responder(pregunta):
 
 def estado_orden(numero_orden):
     """Estado actual de la orden o None si no existe. Datos simulados del módulo 2."""
-    from agente_con_herramientas import ORDENES
+    from ordenes_simuladas import ORDENES
 
     orden = ORDENES.get(numero_orden)
     return None if orden is None else orden["actual"]

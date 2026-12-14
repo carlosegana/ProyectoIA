@@ -20,6 +20,8 @@ from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
 
+from ordenes_simuladas import ORDENES
+
 #con langchain 0.3 esto vive en langchain.agents; en 1.x se movió a langchain-classic
 try:
     from langchain.agents import AgentExecutor, create_tool_calling_agent
@@ -36,26 +38,6 @@ TARIFA_HORA_USD = 40.0  #valor de ejemplo para el presupuesto
 # ---------------------------------------------------------------
 # Herramientas
 # ---------------------------------------------------------------
-
-ORDENES = {
-    "OT-1042": {
-        "actual": "en reparación, listo en 2 días",
-        "historial": [
-            "recibido en taller",
-            "diagnóstico completado",
-            "en reparación",
-        ],
-    },
-    "OT-2210": {
-        "actual": "entregado al cliente",
-        "historial": [
-            "recibido en taller",
-            "reparación terminada",
-            "entregado al cliente",
-        ],
-    },
-}
-
 
 class ArgumentosConsultaOrden(BaseModel):
     numero_orden: str = Field(

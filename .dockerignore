@@ -1,0 +1,16 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+.env.*
+!.env.example
+tests
+docs
+interfaz
+vectorstore
+vectorstore_simulado
+*.jsonl
+.DS_Store
