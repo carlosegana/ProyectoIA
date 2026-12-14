@@ -307,10 +307,29 @@ El registro de la revisión de un par irá en `docs/verificacion_cruzada.md`. Ho
 
 ---
 
+### Seguridad de las respuestas y matriz de riesgos
+
+Tres defensas actúan en cada consulta, y cada una se prueba atacándola con modelos de prueba que se portan mal a propósito (`dobles.py`), nunca contra Gemini:
+
+- **Entrada** (`servicio/seguridad.py`): reglas por palabras rechazan órdenes de ignorar instrucciones, pedir las instrucciones o la clave y cambiar de rol. Una pregunta rechazada devuelve `No puedo atender esa solicitud.` sin fuentes, antes de tocar el índice o el modelo. Las mismas reglas descartan los fragmentos recuperados que traen una orden.
+- **Salida** (`servicio/seguridad.py`): se oculta el prompt del sistema y todo lo que tenga forma de clave.
+- **Fundamentación** (`servicio/fundamentacion.py`): si la respuesta trae una cifra, un documento o una cita `[n]` que los fragmentos no respaldan, se sustituye por el aviso de que no se pudo respaldar y se vacían las fuentes. Los registros guardan solo la regla y el código del problema, nunca el texto.
+
+```bash
+python verificar_mitigaciones.py                 # 7 ataques, 3 preguntas legitimas, 7 sondas de alucinacion y 3 fugas
+python verificar_mitigaciones.py --solo-salida   # apaga el filtro de entrada: la limpieza debe contener sola las fugas
+python registrar_alucinaciones.py --escribir     # docs/registro_alucinaciones.md
+python riesgos.py --escribir                     # docs/matriz_riesgos.md
+python verificar_riesgos.py                      # 6 reglas y ejecuta la evidencia de cada riesgo
+```
+
+La matriz de riesgos ([docs/matriz_riesgos.md](docs/matriz_riesgos.md)) tiene 10 riesgos con su evidencia ejecutable y el riesgo que queda después de mitigar. Lo que no se resolvió está declarado: la orden disfrazada con guiones (A-07), las alucinaciones sin cifras o con cifras en letras (H-04 a H-06, con revisión manual de 20 respuestas por semana) y el rechazo de preguntas fuera del corpus (MP-11, R-09 aceptado hasta medirlo con Gemini real). Las comprobaciones de fundamentación nunca se midieron con respuestas reales de Gemini, así que no se sabe cuántas respuestas buenas bloquean.
+
 ## Limitaciones conocidas
 
 - **El rechazo sin fuente no se puede demostrar en modo simulado.** El modelo simulado siempre cita `[1]`, así que una pregunta fuera del corpus recibe una respuesta con una fuente cualquiera. La regla (sin cita válida se entrega el aviso y `fuentes` va vacía) está probada con un modelo falso que no cita (`tests/test_comportamiento.py`), pero con Gemini real todavía no se midió. Escenario MP-11 de [docs/matriz_pruebas.md](docs/matriz_pruebas.md), clasificado como limitación.
 - Las solicitudes de reembolso viven en memoria y se pierden al reiniciar.
+- Las defensas son reglas por palabras: una orden escrita con guiones, puntos o letras de otro alfabeto no se ve (A-07), y la fundamentación solo compara cifras, nombres de documento y citas, no el sentido. Detalle y supervisión en [docs/matriz_riesgos.md](docs/matriz_riesgos.md).
 
 ---
 
