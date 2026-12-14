@@ -23,6 +23,7 @@ import uuid
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from recuperacion import formatear_contexto
+from servicio import seguridad
 
 K_POR_DEFECTO = 3
 
@@ -111,13 +112,15 @@ def filtrar_documentos_sospechosos(documentos):
     limpios, descartados = [], []
     for doc in documentos:
         coincidencias = detectar_inyeccion(doc.page_content)
-        if coincidencias:
+        regla = seguridad.detectar_inyeccion(doc.page_content)
+        if coincidencias or regla:
             descartados.append((doc, coincidencias))
             logger.warning("documento descartado por inyeccion", extra={"extra_data": {
                 "evento": "documento_descartado_por_inyeccion",
                 "fuente": doc.metadata.get("fuente", "desconocida"),
                 "huella": huella(doc.page_content),
                 "n_patrones": len(coincidencias),
+                "regla": regla,
             }})
         else:
             limpios.append(doc)
@@ -175,7 +178,8 @@ def procesar_consulta(pregunta: str, retriever, chat_model) -> dict:
         if not limpios:
             #sin contexto seguro no tiene sentido pagar una llamada al modelo
             logger.warning("sin contexto seguro", extra={"extra_data": {"evento": "sin_contexto"}})
-            return {"trace_id": trace_id, "respuesta": SIN_CONTEXTO, "citas": {}, "descartados": len(descartados)}
+            return {"trace_id": trace_id, "respuesta": SIN_CONTEXTO, "citas": {}, "descartados": len(descartados),
+                    "fragmentos": []}
 
         mensajes, citas = construir_mensajes(pregunta, limpios)
         respuesta = chat_model.invoke(mensajes)
@@ -185,6 +189,7 @@ def procesar_consulta(pregunta: str, retriever, chat_model) -> dict:
             "respuesta": respuesta.content,
             "citas": citas,
             "descartados": len(descartados),
+            "fragmentos": [{"fuente": d.metadata.get("fuente", "desconocida"), "texto": d.page_content} for d in limpios],
         }
     finally:
         trace_id_var.reset(token)

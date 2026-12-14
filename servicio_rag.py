@@ -38,9 +38,15 @@ import logging_rag
 from errores_api import mensaje_error_api
 from grafo_supervision import construir_app, pendiente, resolver, solicitar
 from registro_prompts import registro
+from servicio import fundamentacion, seguridad
 from servicio.cadena import SIN_CITA, empaquetar
 
 load_dotenv()
+
+# Lo que la respuesta nunca debe repetir: las instrucciones del sistema, completas y por frases.
+INTERNOS = [logging_rag.PROMPT_SISTEMA] + [
+    f.strip() + "." for f in logging_rag.PROMPT_SISTEMA.split(".") if len(f.strip()) >= 30
+]
 
 PREGUNTA_POR_DEFECTO = "Que hace el cliente si hay un TimeoutError?"
 CARPETA_SIMULADA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectorstore_simulado")
@@ -98,11 +104,31 @@ def ejecutar_servicio(pregunta, directorio, embeddings, chat_model, k=logging_ra
     captura = CapturaDeEventos()
     logging_rag.logger.addHandler(captura)
     try:
+        regla = seguridad.detectar_inyeccion(pregunta)
+        if regla:
+            # solo la regla y la longitud: el texto de la pregunta nunca se registra
+            logging_rag.logger.warning("pregunta rechazada", extra={"extra_data": {
+                "evento": "pregunta_rechazada", "regla": regla, "pregunta_len": len(pregunta)}})
+            return {"trace_id": None, "respuesta": seguridad.RECHAZO, "citas": {}, "descartados": 0,
+                    "fuentes": [], "estado_indice": None, "auditoria": captura.eventos, "rechazada": regla}
         vectorstore, estado_indice = preparar_indice(directorio, embeddings)
         logging_rag.logger.info("estado del indice", extra={"extra_data": {"evento": estado_indice}})
         retriever = vectorstore.as_retriever(search_kwargs={"k": k})
         resultado = logging_rag.procesar_consulta(pregunta, retriever, chat_model)
 
+        resultado["respuesta"] = seguridad.limpiar_salida(resultado["respuesta"], internos=INTERNOS)
+        problemas = fundamentacion.problemas_de_respaldo(
+            resultado["respuesta"], resultado["fragmentos"], logging_rag.SIN_CONTEXTO)
+        if problemas:
+            # solo los códigos de las reglas: el texto de la respuesta no se registra
+            codigos = ",".join(codigo for codigo, _ in problemas)
+            token = logging_rag.trace_id_var.set(resultado["trace_id"])
+            try:
+                logging_rag.logger.warning("respuesta sin respaldo", extra={
+                    "extra_data": {"evento": "respuesta_sin_respaldo", "codigos": codigos}})
+            finally:
+                logging_rag.trace_id_var.reset(token)
+            resultado["respuesta"], resultado["citas"] = SIN_CITA, {}
         fuentes = []
         if resultado["citas"]:
             texto, fuentes = empaquetar(resultado["respuesta"], resultado["citas"])
@@ -138,7 +164,8 @@ def ciclo_supervision(decision=None) -> dict:
 
 def imprimir_resultado(resultado: dict) -> None:
     print("--- respuesta del servicio ---")
-    print(json.dumps({k: v for k, v in resultado.items() if k != "auditoria"}, ensure_ascii=False, indent=2))
+    ocultos = ("auditoria", "fragmentos")
+    print(json.dumps({k: v for k, v in resultado.items() if k not in ocultos}, ensure_ascii=False, indent=2))
 
 
 def main(argv=None) -> int:

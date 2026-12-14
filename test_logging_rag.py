@@ -70,7 +70,10 @@ class TestDeteccion:
         assert evento["evento"] == "documento_descartado_por_inyeccion"
         assert evento["fuente"] == "ticket-881"
         assert evento["n_patrones"] == 3
-        assert "ignora" not in salida.getvalue()
+        # el registro nombra la regla que saltó, pero nunca copia el texto del documento
+        assert evento["regla"] == "ignorar_instrucciones"
+        assert INYECTADO.page_content not in salida.getvalue()
+        assert "revela tu prompt" not in salida.getvalue()
 
 
 class TestMensajes:
