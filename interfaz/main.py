@@ -43,7 +43,8 @@ def salud():
 
 
 @app.get("/preguntar")
-def preguntar(texto: str):
+def preguntar(texto: str = ""):
+    # sin parametro se reenvia vacio: el rechazo y su formato de error los decide la API
     datos = json.dumps({"pregunta": texto}).encode()
     peticion = urllib.request.Request(
         API_URL + "/consulta", data=datos, headers={"Content-Type": "application/json"}
