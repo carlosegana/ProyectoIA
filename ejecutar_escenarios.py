@@ -17,7 +17,9 @@ import httpx2
 
 from corpus_taller import CORPUS
 from escenarios import ESCENARIOS
+from logging_rag import SIN_CONTEXTO
 from servicio.cadena import SIN_CITA
+from servicio.seguridad import RECHAZO
 
 DESTINOS = {
     "interfaz": os.environ.get("INTERFAZ_URL", "http://127.0.0.1:8080"),
@@ -34,6 +36,9 @@ def enviar(base, pregunta, destino):
     cuerpo = {} if pregunta is None else {"pregunta": pregunta}
     return httpx2.post(base + "/consulta", json=cuerpo, timeout=30)
 
+# Respuestas que se entregan sin fuentes a propósito: no se pudo respaldar, no hubo contexto o se rechazó.
+AVISOS = (SIN_CITA, SIN_CONTEXTO, RECHAZO)
+
 
 def revisar_fuentes(criterio, cuerpo):
     try:
@@ -48,8 +53,8 @@ def revisar_fuentes(criterio, cuerpo):
         return [f"fuentes que no existen en el corpus: {inventadas}"]
     if criterio == "respaldadas" and not fuentes:
         return ["se esperaban fuentes y la lista esta vacia"]
-    if criterio == "coherentes" and (not fuentes) != (texto == SIN_CITA):
-        return ["fuentes vacias sin el aviso de falta de respaldo, o aviso con fuentes"]
+    if criterio == "coherentes" and (not fuentes) != (texto in AVISOS):
+        return ["fuentes vacias sin un aviso (sin respaldo, sin contexto o rechazo), o aviso con fuentes"]
     return []
 
 
