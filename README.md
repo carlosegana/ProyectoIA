@@ -197,6 +197,37 @@ Limitaciones conocidas: sin umbral de relevancia, una pregunta fuera de tema rec
 
 ---
 
+## 🌐 Servicio HTTP (FastAPI)
+
+El servicio RAG se expone con FastAPI en el paquete `servicio/`, en tres capas: `esquemas.py` (contrato), `logica.py` (funcionalidad, sin HTTP) y `main.py` (endpoints). Los errores tienen un solo formato (`codigo`, `mensaje`, `campos`) y nunca repiten el valor recibido. Diseño, criterios y plan: [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md).
+
+| Método y ruta | Qué hace | Errores |
+|---|---|---|
+| `POST /consulta` | Pregunta de 3 a 500 caracteres; devuelve `respuesta` y `fuentes` | 422, 503 |
+| `GET /ordenes/{numero_orden}` | Estado de una orden (`OT-0000`, datos simulados) | 404, 422 |
+| `POST /reembolsos` | Crea una solicitud `pendiente`; no genera nada | 404, 422 |
+| `POST /reembolsos/{id}/decision` | Una persona aprueba o rechaza (`{"aprobar": true}`) | 404, 409, 422 |
+| `GET /salud` | `ok` y el modo (`real` o `simulado`) | |
+
+```bash
+# desde la raíz del repositorio, con el entorno activo
+MODO_SERVICIO=simulado uvicorn servicio.main:app --reload     # sin clave
+uvicorn servicio.main:app --reload                            # real si GEMINI_API_KEY es válida
+```
+
+Documentación interactiva en `http://127.0.0.1:8000/docs`. El servicio arranca sin clave: los componentes de Gemini se crean en la primera consulta. Con `MODO_SERVICIO=auto` (por defecto) usa Gemini si hay una clave válida y el modo simulado si no; `/salud` informa cuál. Si Gemini falla en modo real, `/consulta` responde 503 sin detalles.
+
+```bash
+python -m pytest -q tests/            # tabla de casos (casos.py) + comportamientos, sin llamar a Gemini
+python cliente_externo.py             # tabla de casos contra el servicio en marcha
+python registrar_pruebas.py           # escribe docs/registro_pruebas.md
+python verificar_servicio.py          # criterios CA de la ficha
+```
+
+Alcance real de estas pruebas: el registro incluido se generó en modo simulado, así que prueba el contrato HTTP, la validación y los errores, no la calidad de las respuestas ni la latencia con Gemini. Las solicitudes de reembolso viven en memoria y se pierden al reiniciar.
+
+---
+
 ## 🧪 Pruebas
 
 La suite completa se corre con `python -m pytest -q` (no hace falta clave: todo usa modelos y embeddings falsos). Las dos suites originales:
