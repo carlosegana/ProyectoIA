@@ -1,6 +1,6 @@
 """Contrato del servicio: qué entra y qué sale. Autor: Carlos Egaña."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MIN_PREGUNTA = 3
 MAX_PREGUNTA = 500
@@ -15,6 +15,13 @@ class Consulta(BaseModel):
         description=f"Pregunta del usuario, entre {MIN_PREGUNTA} y {MAX_PREGUNTA} caracteres.",
         examples=["Que hace el cliente si hay un TimeoutError?"],
     )
+
+    @field_validator("pregunta")
+    @classmethod
+    def con_contenido(cls, valor):
+        if not any(c.isalpha() for c in valor):
+            raise ValueError("La pregunta debe tener al menos una letra.")
+        return valor
 
 
 class Respuesta(BaseModel):
