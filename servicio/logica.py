@@ -11,10 +11,9 @@ Modo (variable MODO_SERVICIO):
 """
 
 import itertools
-import os
 import threading
 
-from errores_api import leer_clave
+from servicio import config
 from servicio.errores import ModeloNoDisponible
 
 _componentes = None
@@ -25,14 +24,7 @@ _bloqueo_reembolsos = threading.Lock()
 
 
 def modo():
-    pedido = os.getenv("MODO_SERVICIO", "auto").lower()
-    if pedido in ("real", "simulado"):
-        return pedido
-    try:
-        leer_clave()
-        return "real"
-    except ValueError:
-        return "simulado"
+    return config.modo()
 
 
 def _obtener_componentes():

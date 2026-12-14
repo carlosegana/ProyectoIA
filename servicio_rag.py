@@ -37,14 +37,13 @@ import indexar_corpus
 import logging_rag
 from errores_api import mensaje_error_api
 from grafo_supervision import construir_app, pendiente, resolver, solicitar
-from recuperacion import fuentes_citadas
 from registro_prompts import registro
+from servicio.cadena import SIN_CITA, empaquetar
 
 load_dotenv()
 
 PREGUNTA_POR_DEFECTO = "Que hace el cliente si hay un TimeoutError?"
 CARPETA_SIMULADA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectorstore_simulado")
-SIN_CITA = "No pude respaldar la respuesta con una fuente de la documentación, así que no la entrego."
 DIMENSION_SIMULADA = 768
 
 
@@ -106,8 +105,7 @@ def ejecutar_servicio(pregunta, directorio, embeddings, chat_model, k=logging_ra
 
         fuentes = []
         if resultado["citas"]:
-            citadas = fuentes_citadas(resultado["respuesta"], resultado["citas"])
-            fuentes = sorted({f for _, f in citadas if f not in ("cita inválida", "desconocida")})
+            texto, fuentes = empaquetar(resultado["respuesta"], resultado["citas"])
             if not fuentes:
                 token = logging_rag.trace_id_var.set(resultado["trace_id"])
                 try:
@@ -115,7 +113,7 @@ def ejecutar_servicio(pregunta, directorio, embeddings, chat_model, k=logging_ra
                         "extra_data": {"evento": "respuesta_sin_cita"}})
                 finally:
                     logging_rag.trace_id_var.reset(token)
-                resultado["respuesta"] = SIN_CITA
+            resultado["respuesta"] = texto
         resultado["fuentes"] = fuentes
         resultado["estado_indice"] = estado_indice
         resultado["auditoria"] = captura.eventos
