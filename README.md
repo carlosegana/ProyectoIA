@@ -199,7 +199,7 @@ Limitaciones conocidas: sin umbral de relevancia, una pregunta fuera de tema rec
 
 ## 🌐 Servicio HTTP (FastAPI)
 
-El servicio RAG se expone con FastAPI en el paquete `servicio/`, en tres capas: `esquemas.py` (contrato), `logica.py` (funcionalidad, sin HTTP) y `main.py` (endpoints). Los errores tienen un solo formato (`codigo`, `mensaje`, `campos`) y nunca repiten el valor recibido. Diseño, criterios y plan: [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md).
+El servicio RAG se expone con FastAPI en el paquete `servicio/`, en tres capas: `servicio/esquemas.py` (contrato), `servicio/logica.py` (funcionalidad, sin HTTP) y `servicio/main.py` (endpoints). Los errores tienen un solo formato (`codigo`, `mensaje`, `campos`) y nunca repiten el valor recibido. Diseño, criterios y plan: [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md).
 
 | Método y ruta | Qué hace | Errores |
 |---|---|---|
@@ -225,6 +225,68 @@ python verificar_servicio.py          # criterios CA de la ficha
 ```
 
 Alcance real de estas pruebas: el registro incluido se generó en modo simulado, así que prueba el contrato HTTP, la validación y los errores, no la calidad de las respuestas ni la latencia con Gemini. Las solicitudes de reembolso viven en memoria y se pierden al reiniciar.
+
+---
+
+## 🐳 Despliegue con Docker
+
+La solución se ejecuta en dos contenedores con Docker Compose: `api` (el servicio de arriba) e `interfaz` (una página mínima con un campo de texto, sin historial). Las seis secciones siguientes son el procedimiento completo, escrito para alguien que no conoce el proyecto.
+
+## Requisitos
+
+- Docker con Compose. Comprueba con `docker compose version`.
+- Los puertos 8000 y 8080 libres en tu equipo.
+- Opcional, para ejecutar los verificadores: Python 3.10 o superior y las librerías de `requirements-dev.txt`.
+
+## Configuración
+
+1. Copia el archivo de ejemplo: `cp .env.example .env`
+2. Completa los valores en `.env`. El archivo `.env` no se sube a git.
+
+- `GEMINI_API_KEY` (secreto): clave de la API de Gemini, de Google AI Studio. Puede quedar vacía: el servicio arranca en modo simulado y `GET /salud` lo informa. Nunca la escribas en el Dockerfile ni en `compose.yaml`.
+- `MODO_SERVICIO` (configuración): `auto` (por defecto), `real` o `simulado`. Con `auto` usa Gemini si hay una clave válida y el modo simulado si no.
+
+## Cómo arrancar
+
+```bash
+docker compose up -d --build
+```
+
+La primera vez descarga la imagen base y construye dos imágenes (tarda varios minutos). Cuando termine, la solución queda en estas direcciones:
+
+- API y su documentación: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8080
+
+Con una clave real, el índice del corpus se crea en la primera consulta y queda en el volumen `indice`, así que sobrevive a reinicios.
+
+## Cómo comprobar que funciona
+
+1. `docker compose ps` debe mostrar `api` e `interfaz` en `healthy`.
+2. `curl http://127.0.0.1:8000/salud` debe responder `{"estado":"ok","modo":"simulado"}` (o `"real"` si configuraste la clave).
+3. Abre http://127.0.0.1:8080, escribe "Que hace el cliente si hay un TimeoutError?" y pulsa Preguntar: debe aparecer una respuesta con `fuentes` que incluya `cliente: reintentos`.
+4. Opcional, con el entorno de Python activo (`pip install -r requirements-dev.txt`): `python verificar_stack.py` levanta la composición, ejecuta los 18 casos de `casos.py` contra la API y la apaga; debe terminar con "7 de 7 comprobaciones cumplidas". Los demás verificadores: `python verificar_dockerfile.py`, `python verificar_imagen.py`, `python buscar_secretos.py taller-rag/api:0.1` y `python verificar_entrega.py`.
+
+En modo simulado el modelo es falso: comprueba que las piezas funcionan juntas, no la calidad de las respuestas.
+
+## Cómo detener
+
+```bash
+docker compose down
+```
+
+Con `docker compose down -v` se borra además el volumen `indice` (hay que reindexar).
+
+## Problemas frecuentes
+
+- **`Bind for 0.0.0.0:8000 failed: port is already allocated`.** Otro programa usa el puerto. Detenlo o cambia el número de la izquierda en `ports` de `compose.yaml` (por ejemplo `"8001:8000"`), y actualiza este README.
+- **`/salud` dice `"modo":"simulado"` y tengo clave.** Revisa que `GEMINI_API_KEY` esté en `.env` sin comillas ni espacios y recrea los contenedores con `docker compose up -d`: el contenedor lee el `.env` solo al crearse.
+- **`/consulta` responde 503 `modelo_no_disponible`.** Estás en modo real y Gemini no respondió (clave inválida, sin red o cuota). El detalle no se muestra al cliente; mira `docker compose logs api`.
+- **La interfaz responde 502.** La API no está disponible: mira `docker compose logs api`.
+- **El contenedor se detiene al arrancar.** Lee la última línea de `docker compose logs api`; el error más probable es un módulo que falta en el `COPY` del `Dockerfile`.
+
+## Verificación cruzada
+
+El registro de la revisión de un par irá en `docs/verificacion_cruzada.md`. Hoy es una plantilla: la revisión todavía no se hizo.
 
 ---
 
