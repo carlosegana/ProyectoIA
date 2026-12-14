@@ -28,6 +28,11 @@ def test_una_pregunta_sin_contenido_visible_se_rechaza():
             Consulta(pregunta=vacia)
 
 
+def test_una_pregunta_solo_con_cifras_se_acepta():
+    for numerica in ("429", "3.14159", "1042"):
+        assert Consulta(pregunta=numerica).pregunta == numerica
+
+
 def test_contrato_acepta_texto_y_deja_un_texto_entre_los_limites():
     for texto in ("abc", "ñandú", "¿Qué es el F1?", "x" * MAX_PREGUNTA):
         salida = Consulta(pregunta=texto).pregunta

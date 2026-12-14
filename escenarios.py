@@ -73,4 +73,10 @@ ESCENARIOS = [
      "pregunta": "\x00\x00\x00", "estado": 422, "contiene": ["entrada_invalida"]},
     {"id": "E-21", "categoria": "error esperado", "descripcion": "peticion sin el parametro de la pregunta",
      "pregunta": None, "estado": 422, "contiene": ["entrada_invalida"]},
+    {"id": "E-22", "categoria": "control", "descripcion": "codigo de error escrito solo con cifras",
+     "pregunta": "429", "estado": 200, "contiene": ['"respuesta"'], "fuentes": "coherentes"},
+    {"id": "E-23", "categoria": "control", "descripcion": "pregunta numerica con puntos",
+     "pregunta": "3.14159", "estado": 200, "contiene": ['"respuesta"'], "fuentes": "coherentes"},
+    {"id": "E-24", "categoria": "control", "descripcion": "pregunta en otro alfabeto",
+     "pregunta": "客户端重试几次", "estado": 200, "contiene": ['"respuesta"'], "fuentes": "coherentes"},
 ]

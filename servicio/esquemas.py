@@ -19,8 +19,8 @@ class Consulta(BaseModel):
     @field_validator("pregunta")
     @classmethod
     def con_contenido(cls, valor):
-        if not any(c.isalpha() for c in valor):
-            raise ValueError("La pregunta debe tener al menos una letra.")
+        if not any(c.isalnum() for c in valor):
+            raise ValueError("La pregunta debe tener al menos una letra o un número.")
         return valor
 
 
