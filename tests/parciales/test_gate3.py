@@ -198,3 +198,14 @@ def test_con_servicios_solo_se_omite_stack():
 
 def test_con_docker_no_se_omite_nada():
     assert all(g._puede(nec, "docker") for _, nec in g.FUENTES.values())
+
+
+def test_un_no_compensable_con_fuentes_sin_correr_no_figura_como_cumplido_a_secas():
+    resultados = {f: v for f, v in perfectos().items() if f != "stack"}
+    texto = g.informe("sin Docker", resultados, g.puntuar(resultados),
+                      98.0, [], ("PROVISIONAL", "x"))
+    assert "| NC-1 |" in texto
+    linea = [l for l in texto.splitlines() if l.startswith("| NC-1 |")][0]
+    assert "falta comprobar stack" in linea
+    linea4 = [l for l in texto.splitlines() if l.startswith("| NC-4 |")][0]
+    assert linea4.endswith("| cumple |")

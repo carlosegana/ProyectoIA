@@ -247,6 +247,10 @@ def informe(modo, resultados, filas, puntaje, fallan, veredicto):
     ]
     for nc in NO_COMPENSABLES:
         sin_programa = "cumple" if nc["fuentes"] else "lo confirma el evaluador"
+        sin_correr = [f for f in nc["fuentes"] if f not in resultados]
+        if sin_correr:
+            sin_programa = ("cumple lo ejecutado; falta comprobar "
+                            + ", ".join(sin_correr))
         estado = rotos.get(nc["id"], sin_programa)
         lineas.append(f"| {nc['id']} | {nc['nombre']} | {estado} |")
     lineas += [
@@ -415,7 +419,10 @@ def main(argumentos):
         if not nc["fuentes"]:
             continue
         motivo = rotos.get(nc["id"])
+        sin_correr = [f for f in nc["fuentes"] if f not in resultados]
         detalle = nc["nombre"] + (f" -> {motivo}" if motivo else "")
+        if sin_correr and not motivo:
+            detalle += " (falta comprobar " + ", ".join(sin_correr) + ")"
         imprimir("FALLA" if motivo else "PASA ", nc["id"], detalle)
     for id_, que in confirma_el_evaluador():
         imprimir("EVALUA", id_, "-> " + que)
