@@ -107,6 +107,9 @@ python verificar_riesgos.py         # matriz de riesgos y su evidencia
 python verificar_mitigaciones.py    # ataques, alucinaciones y fugas
 python verificar_matriz.py          # matriz de pruebas
 python verificar_stack.py           # necesita Docker
+python medir_guion.py               # guion de la defensa contra el proyecto
+python ensayo_demo.py               # ensaya la demo (puertos 8000 y 8001 libres); --respaldo la guarda, --comprobar la compara
+python verificar_gate3.py           # puntaje del Gate 3; --con-servicios, --con-docker, --escribir
 ```
 
 Con la API y la interfaz en marcha, `python ejecutar_escenarios.py` recorre los escenarios de extremo a extremo. El registro de la última ejecución está en [docs/registro_ejecucion.md](docs/registro_ejecucion.md); se hizo en modo simulado y con procesos locales, no con contenedores ni con Gemini.
@@ -143,6 +146,7 @@ Fuera de ese registro, y por separado: las solicitudes de reembolso viven en mem
 - `docs/`: ficha de diseño, matrices, registros, decisiones, limitaciones y la referencia de la API.
 - `Dockerfile` y `compose.yaml`: cómo se construye y se levanta la solución.
 - `verificar_*.py` y `registrar_*.py`: comprobaciones ejecutables y registros de cada entrega.
+- `ensayo_demo.py`, `medir_guion.py`, `rubrica_gate3.py` y `verificar_gate3.py`: la demo ensayada, el guion de `docs/defensa.md` medido y el puntaje del Gate 3.
 - `ataques.py`, `alucinaciones.py`, `dobles.py`, `riesgos.py`: ataques, sondas, modelos de prueba y matriz de riesgos.
 - `servicio_rag.py`, `recuperacion.py`, `logging_rag.py`, `indexar_corpus.py`, `corpus_taller.py`: la cadena de recuperación y respuesta que usa el servicio.
 - Los demás archivos de la raíz (`cliente.py`, `enrutamiento.py`, `src/`, `test_*.py`) son de módulos anteriores; ver [docs/historial_modulos.md](docs/historial_modulos.md).
