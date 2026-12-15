@@ -85,6 +85,18 @@ def test_una_tecnologia_que_no_esta_en_ningun_archivo_de_codigo_falla():
     assert "Kubernetes" in evidencia
 
 
+def test_una_dependencia_declarada_pero_no_usada_no_cuenta():
+    # langgraph esta en requirements.txt, pero el servicio no lo usa.
+    ok, evidencia = m.tecnologias("Orquestamos con LangGraph.")
+    assert not ok
+    assert "LangGraph" in evidencia
+
+
+def test_docker_cuenta_por_sus_archivos():
+    ok, _ = m.tecnologias("Corre en Docker.")
+    assert ok
+
+
 def test_agregar_diapositivas_de_mas_falla():
     filas = "".join(f"| {n} | Cierre | Relleno |\n" for n in range(7, 10))
     ok, evidencia = m.diapositivas(TEXTO.rstrip("\n") + "\n" + filas)

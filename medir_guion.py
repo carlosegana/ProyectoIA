@@ -199,15 +199,29 @@ def cifras(texto):
     return True, f"{len(citadas)} cifras citadas, todas coinciden"
 
 
+PRODUCTO = (
+    "servicio", "interfaz", "servicio_rag.py", "recuperacion.py",
+    "logging_rag.py", "indexar_corpus.py", "corpus_taller.py",
+    "errores_api.py", "Dockerfile", "compose.yaml",
+)
+
+
 def archivos_de_codigo():
-    """Codigo y configuracion del producto: sin pruebas ni este medidor."""
-    for ruta in Path(".").rglob("*"):
-        if not ruta.is_file() or IGNORAR & set(ruta.parts):
-            continue
-        if ruta.name == Path(__file__).name or ruta.name.startswith("test_"):
-            continue
-        if ruta.suffix in SUFIJOS:
-            yield ruta
+    """Codigo y configuracion de lo que se despliega: no los modulos
+    anteriores del curso, ni las pruebas, ni este medidor. Tampoco
+    requirements.txt: declarar una dependencia no es usarla."""
+    for nombre in PRODUCTO:
+        base = Path(nombre)
+        rutas = base.rglob("*") if base.is_dir() else [base]
+        for ruta in rutas:
+            if not ruta.is_file() or IGNORAR & set(ruta.parts):
+                continue
+            if ruta.suffix in SUFIJOS:
+                yield ruta
+
+
+# Una tecnologia que se declara con un archivo y no con su nombre dentro de el.
+POR_ARCHIVO = {"docker": ("Dockerfile", "compose.yaml")}
 
 
 def tecnologias(texto):
@@ -221,7 +235,11 @@ def tecnologias(texto):
         r.read_text(encoding="utf-8", errors="ignore").lower()
         for r in archivos_de_codigo()
     )
-    ausentes = [t for t in mencionadas if t.lower() not in codigo]
+    ausentes = [
+        t for t in mencionadas
+        if t.lower() not in codigo
+        and not any(Path(a).is_file() for a in POR_ARCHIVO.get(t.lower(), ()))
+    ]
     if ausentes:
         return False, (
             ", ".join(ausentes) + " no aparece en el codigo ni en la "
