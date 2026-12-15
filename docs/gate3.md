@@ -4,8 +4,8 @@ Autor: Carlos Egaña.
 
 Fecha: 2026-12-15
 Modo: con servicios locales (uvicorn)
-Huella de la evidencia: 7acd1b266794
-Puntaje: 96.8 de 100 (umbral 60)
+Huella de la evidencia: cb653b084926
+Puntaje: 97.4 de 100 (umbral 60)
 Nota: 6.8 (escala 1 a 7; 60 puntos dan 4.0)
 Resultado: PROVISIONAL
 
@@ -17,8 +17,8 @@ Resultado: PROVISIONAL
 | C2 | Funcionamiento end-to-end | 25 | 25.0 | frio 5/5, demo 8/8, ejecucion 5/5 |
 | C3 | Integracion IA, orquestacion y RAG | 15 | 15.0 | mitigaciones 20/20, ia 77/77 |
 | C4 | Backend FastAPI y Docker | 15 | 14.5 | servicio 11/11, api_md 1/1, dockerfile 7/7, compose 6/7 |
-| C5 | QA, pruebas y evaluacion de calidad | 10 | 10.0 | pytest 517/517, matriz 6/6, parciales 5/5 |
-| C6 | Seguridad, riesgos y trazabilidad | 10 | 9.4 | riesgos 6/6, secretos 5/5, registro 5/6 |
+| C5 | QA, pruebas y evaluacion de calidad | 10 | 10.0 | pytest 520/520, matriz 6/6, parciales 5/5 |
+| C6 | Seguridad, riesgos y trazabilidad | 10 | 10.0 | riesgos 6/6, secretos 5/5, registro 6/6 |
 | C7 | Documentacion tecnica | 5 | 2.9 | readme 8/8, transferencia 1/6 |
 | C8 | Demo y defensa tecnica | 10 | 10.0 | guion 9/9, demo 8/8, respaldo 8/8 |
 
@@ -26,7 +26,7 @@ Resultado: PROVISIONAL
 
 | ID | Criterio | Estado |
 |----|----------|--------|
-| NC-1 | La solucion se ejecuta de punta a punta en el entorno contenerizado | cumple |
+| NC-1 | La solucion se ejecuta de punta a punta en el entorno contenerizado | cumple lo ejecutado; falta comprobar stack |
 | NC-2 | El servicio expone endpoints funcionales y validados | cumple |
 | NC-3 | La demo se ejecuta en vivo sobre la solucion construida, no sobre material grabado | lo confirma el evaluador |
 | NC-4 | Sin credenciales ni datos reales en el repositorio ni en el corpus | cumple |
