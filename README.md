@@ -112,6 +112,8 @@ python ensayo_demo.py               # ensaya la demo (puertos 8000 y 8001 libres
 python verificar_gate3.py           # puntaje del Gate 3; --con-servicios, --con-docker, --escribir
 ```
 
+El guion de la defensa está en [docs/defensa.md](docs/defensa.md), el respaldo de la demo en [docs/demo_respaldo.md](docs/demo_respaldo.md) y el último cálculo del Gate 3 en [docs/gate3.md](docs/gate3.md), con lo que ese cálculo no demuestra.
+
 Con la API y la interfaz en marcha, `python ejecutar_escenarios.py` recorre los escenarios de extremo a extremo. El registro de la última ejecución está en [docs/registro_ejecucion.md](docs/registro_ejecucion.md); se hizo en modo simulado y con procesos locales, no con contenedores ni con Gemini.
 
 ## Decisiones técnicas
